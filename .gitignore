@@ -1,0 +1,63 @@
+# ── Python ──────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# ── Virtual environments ─────────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+
+# ── Environment variables (NEVER commit secrets) ─────────────────────────
+.env
+.envrc
+
+# ── Jupyter ───────────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ── IDEs ──────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.code-workspace
+
+# ── OS clutter ────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Testing & coverage ────────────────────────────────────────────────────
+.pytest_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# ── Build artifacts ───────────────────────────────────────────────────────
+build/
+dist/
+*.egg-info/
+
+# ── DVC: data and model binaries are managed by DVC, NOT Git ─────────────
+# Git only stores the small .dvc pointer files, not the actual data
+data/raw/*
+data/processed/*
+models/*
+
+# Keep the placeholder files so Git tracks the folders
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!models/.gitkeep
+
+# ── MLflow artifacts ──────────────────────────────────────────────────────
+mlruns/
+mlartifacts/
+
+# ── Evidently reports (generated output, not source) ─────────────────────
+reports/*.html
+reports/*.json
+
+# ── Logs ─────────────────────────────────────────────────────────────────
+*.log
+logs/

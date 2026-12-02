@@ -1,0 +1,34 @@
+# params.yaml
+# This file is the single source of truth for all parameters used in the project. It is used by DVC and MLflow to track and manage parameters across different experiments.
+# DVC reads stage parameters from here to detect when a stage needs re-running.
+# MLflow reads hyperparameters from here and logs them to the experiment tracker.
+
+data:
+  raw_path: data/raw/house_data.csv
+  processed_path: data/processed/features.csv
+  test_size: 0.2
+  random_state: 42
+  
+features:
+  # The column we are trying to predict
+  target: price
+  # Numerical columns passed into the model
+  numerical: [sqft, bedrooms, bathrooms, house_age]
+  # Categorical columns that will be one-hot encoded
+  categorical: [location, condition]
+
+train:
+  # Which model to use: "linear_regression" or "random_forest"
+  model: random_forst
+  random_state: 42
+  # Hyperparameters for RandomForestRegressor
+  random_forest:
+    n_estimators: 100
+    max_depth: 10
+    min_samples_split: 2
+
+model:
+  # Where to save trained model artifact
+  artifact_path: models/model.pkl
+  # MLflow experiment name
+  experiment_name: house-price-prediction
