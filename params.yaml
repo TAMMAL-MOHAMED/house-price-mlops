@@ -1,5 +1,6 @@
 # params.yaml
-# This file is the single source of truth for all parameters used in the project. It is used by DVC and MLflow to track and manage parameters across different experiments.
+# This file is the single source of truth for all parameters used in the project. 
+# It is used by DVC and MLflow to track and manage parameters across different experiments.
 # DVC reads stage parameters from here to detect when a stage needs re-running.
 # MLflow reads hyperparameters from here and logs them to the experiment tracker.
 
@@ -19,7 +20,7 @@ features:
 
 train:
   # Which model to use: "linear_regression" or "random_forest"
-  model: random_forst
+  model: random_forest
   random_state: 42
   # Hyperparameters for RandomForestRegressor
   random_forest:
