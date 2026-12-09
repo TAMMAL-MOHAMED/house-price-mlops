@@ -112,7 +112,7 @@ def main():
     params = load_params()
 
     # Paths
-    processed_path = params["data"]["processed_path"]
+    processed_path = params["data"]["cleaned_path"]
     target_col = params["features"]["target"]
     numerical_features = params["features"]["numerical"]
     categorical_features = params["features"]["categorical"]
@@ -120,7 +120,7 @@ def main():
     # Artifact output paths
     # We store the preprocessor alongside the model, versioned by DVC
     preprocessor_path = "models/preprocessor.pkl"
-    features_path = "data/processed/features.csv"
+    features_path = params["data"]["features_path"]
 
     # Ensure output directories exist
     Path(preprocessor_path).parent.mkdir(parents=True, exist_ok=True)

@@ -163,7 +163,7 @@ def main():
     """
     params = load_params()
     raw_path = params["data"]["raw_path"]
-    processed_path = params["data"]["processed_path"]
+    processed_path = params["data"]["cleaned_path"]
 
     # Ensure the output directory exists
     Path(processed_path).parent.mkdir(parents=True, exist_ok=True)

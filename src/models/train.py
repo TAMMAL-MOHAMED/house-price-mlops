@@ -22,6 +22,7 @@ import mlflow.sklearn
 import numpy as np
 import pandas as pd
 import yaml
+import json
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
@@ -103,6 +104,27 @@ def evaluate_model(model, X_test: pd.DataFrame, y_test: pd.Series) -> dict:
     )
     return metrics
 
+def save_metrics(metrics: dict, output_path: str = "metrics.json") -> None:
+    """
+    Save evaluation metrics to a JSON file for DVC metrics tracking.
+
+    Why a separate JSON file?
+    DVC can read this file and show metric diffs between commits:
+        dvc metrics diff HEAD~1
+        > mae: 45230 → 42100 (-3130)
+        > r2:  0.82  → 0.85  (+0.03)
+
+    This gives you a Git-native way to compare model performance
+    across experiments without opening the MLflow UI.
+    """
+    with open(output_path, "w") as f:
+        json.dump(
+            {k: round(float(v), 4) for k, v in metrics.items()},
+            f,
+            indent=2,
+        )
+    logger.info(f"Saved metrics → {output_path}")
+
 
 # ── MLflow logging ────────────────────────────────────────────────────────────
 def log_to_mlflow(
@@ -179,7 +201,7 @@ def main():
     params = load_params()
 
     # Paths from config
-    features_path = "data/processed/features.csv"
+    features_path = params["data"]["features_path"]
     model_artifact_path = params["model"]["artifact_path"]
     target_col = params["features"]["target"]
 
@@ -226,6 +248,9 @@ def main():
     # DVC will version this file. The inference API loads from this path.
     joblib.dump(model, model_artifact_path)
     logger.info(f"Saved model artifact → {model_artifact_path}")
+
+    # Save metrics for DVC tracking
+    save_metrics(metrics)
     logger.info("Training pipeline complete.")
 
 

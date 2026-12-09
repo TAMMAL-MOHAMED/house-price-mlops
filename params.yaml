@@ -6,7 +6,8 @@
 
 data:
   raw_path: data/raw/house_data.csv
-  processed_path: data/processed/features.csv
+  cleaned_path: data/processed/cleaned.csv      # output of process stage
+  features_path: data/processed/features.csv    # output of featurize stage
   test_size: 0.2
   random_state: 42
   
@@ -24,7 +25,7 @@ train:
   random_state: 42
   # Hyperparameters for RandomForestRegressor
   random_forest:
-    n_estimators: 100
+    n_estimators: 200
     max_depth: 10
     min_samples_split: 2
 
