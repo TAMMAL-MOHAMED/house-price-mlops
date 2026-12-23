@@ -41,10 +41,10 @@ jobs:
       # it to PATH. The cache: 'pip' key caches the pip package cache
       # between runs — subsequent runs skip re-downloading packages that
       # haven't changed, cutting install time from ~90s to ~15s.
-      - name: Set up Python 3.11
+      - name: Set up Python 3.13
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.13"
           cache: "pip"
 
       # ── 3. Install dependencies ───────────────────────────────────────────
