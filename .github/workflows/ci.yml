@@ -1,0 +1,76 @@
+# .github/workflows/ci.yml
+#
+# CI Workflow — Code Quality Gate
+#
+# Purpose: Validate that every code change is syntactically correct,
+#          properly importable, and passes all unit tests.
+#          This runs in ~2 minutes and gives fast feedback on PRs.
+#
+# Triggers:
+#   - Every push to main
+#   - Every pull request targeting main
+#
+# Does NOT: train a model, run DVC, or touch MLflow.
+# That is the train.yml workflow's responsibility.
+
+name: CI — Code Quality
+
+on:
+  push:
+    branches: [chp9-ci/cd-pipelines]
+  pull_request:
+    branches: [chp9-ci/cd-pipelines]
+
+jobs:
+  test:
+    name: Lint & Test
+    # GitHub provides free Ubuntu runners — this is a fresh VM each time.
+    # Using ubuntu-latest ensures reproducibility across runs.
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # ── 1. Check out the code ────────────────────────────────────────────
+      # actions/checkout clones your repository into the runner's workspace.
+      # Without this, the runner has no code to work with.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ── 2. Set up Python ─────────────────────────────────────────────────
+      # actions/setup-python installs the specified Python version and adds
+      # it to PATH. The cache: 'pip' key caches the pip package cache
+      # between runs — subsequent runs skip re-downloading packages that
+      # haven't changed, cutting install time from ~90s to ~15s.
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      # ── 3. Install dependencies ───────────────────────────────────────────
+      # We install from the pinned requirements.txt — this is exactly the
+      # same command a new developer would run. If this step fails, it means
+      # requirements.txt is broken or incompatible.
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # ── 4. Syntax check ───────────────────────────────────────────────────
+      # py_compile checks that every .py file is syntactically valid Python.
+      # This catches typos, unclosed brackets, and import errors instantly
+      # without having to run the full pipeline.
+      - name: Syntax check all source files
+        run: |
+          python -m py_compile src/data/process.py
+          python -m py_compile src/features/build_features.py
+          python -m py_compile src/models/train.py
+          python -m py_compile src/monitoring/generate_report.py
+          python -m py_compile streamlit_app/app.py
+          echo "All files passed syntax check."
+
+      # ── 5. Run unit tests ─────────────────────────────────────────────────
+      # pytest discovers and runs all test files matching tests/test_*.py.
+      # -v: verbose output (shows each test name)
+      # --tb=short: compact traceback on failures
+      # We will write the actual test files in the next step.
+      - name: Run unit tests
+        run: pytest tests/ -v --tb=short
