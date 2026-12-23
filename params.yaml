@@ -23,9 +23,9 @@ train:
   random_state: 42
   # Hyperparameters for RandomForestRegressor
   random_forest:
-    n_estimators: 50
-    max_depth: 10
-    min_samples_split: 2
+    n_estimators: 100       # was 50
+    max_depth: 10           # was 10
+    min_samples_split: 2    # was 2
 
 model:
   # Where to save the trained model artifact
@@ -33,3 +33,7 @@ model:
   artifact_path: models/model.pkl
   # MLflow experiment name
   experiment_name: house-price-prediction
+
+mlflow:
+  tracking_uri: http://localhost:5000
+  experiment_name: house-price-prediction-mlops

@@ -1,0 +1,83 @@
+# DVC Pipeline Definition
+
+# This file defines the ML pipeline as a Directed Acyclic Graph (DAG).
+# Each "stage" has:
+#   cmd: the shell command to run
+#   deps: files/dirs this stage READS (changes here trigger a re-run)
+#   params: specific keys from params.yaml this stage uses
+#   outs: files/dirs this stage WRITES
+#   metrics: output files containing evaluation metrics
+
+stages:
+
+  # ------------------------------------------------------------------------
+  # Stage 1: process
+  # Reads raw data → writes cleaned data
+  # ------------------------------------------------------------------------
+  process:
+    cmd: python src/data/process.py
+    deps:
+      - src/data/process.py         # If the script changes → re-run
+      - data/raw/house_data.csv     # If the raw data changes → re-run
+    params:
+      - params.yaml:                # DVC reads specific keys, not the whole file
+        - data.raw_path
+        - data.cleaned_path
+        - features.target
+    outs:
+      - data/processed/cleaned.csv:
+          # cache: true means DVC stores this file in the remote.
+          # This is the default — set to false only for large files
+          # we want to track but not cache (e.g., huge logs).
+          cache: true
+
+  # ------------------------------------------------------------------------
+  # Stage 2: featurize
+  # Reads cleaned data → writes feature matrix + preprocessor artifact
+  # ------------------------------------------------------------------------
+  featurize:
+    cmd: python src/features/build_features.py
+    deps:
+      - src/features/build_features.py
+      - data/processed/cleaned.csv  # Output of 'process' stage
+    params:
+      - params.yaml:
+        - features.target
+        - features.numerical
+        - features.categorical
+        - data.cleaned_path
+        - data.features_path
+    outs:
+      - data/processed/features.csv:
+          cache: true
+      - models/preprocessor.pkl:
+          cache: true
+
+  # ------------------------------------------------------------------------
+  # Stage 3: train
+  # Reads feature matrix → writes model artifact + metrics
+  # ------------------------------------------------------------------------
+  train:
+    cmd: python src/models/train.py
+    deps:
+      - src/models/train.py
+      - data/processed/features.csv  # Output of 'featurize' stage
+      - models/preprocessor.pkl      # Output of 'featurize' stage
+    params:
+      - params.yaml:
+        - train.model
+        - train.random_state
+        - train.random_forest
+        - data.test_size
+        - features.target
+        - model.experiment_name
+        - model.artifact_path
+    outs:
+      - models/model.pkl:
+          cache: true
+    metrics:
+      - metrics.json:
+          # cache: false means this file is tracked by Git, not DVC.
+          # It's a small JSON file — perfectly fine for Git.
+          # This lets us use 'dvc metrics diff' to compare runs.
+          cache: false

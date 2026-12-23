@@ -7,6 +7,7 @@ scikit-learn
 
 # -------- Experiment tracking --------
 mlflow
+boto3
 
 # -------- Data & model versioning --------
 dvc

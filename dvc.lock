@@ -1,0 +1,92 @@
+schema: '2.0'
+stages:
+  process:
+    cmd: python src/data/process.py
+    deps:
+    - path: data/raw/house_data.csv
+      hash: md5
+      md5: 3cc5a18350f463012f40df9800b59924
+      size: 3277
+    - path: src/data/process.py
+      hash: md5
+      md5: e3798f6266dcc2b0059694c0eae19d8d
+      size: 6302
+    params:
+      params.yaml:
+        data.cleaned_path: data/processed/cleaned.csv
+        data.raw_path: data/raw/house_data.csv
+        features.target: price
+    outs:
+    - path: data/processed/cleaned.csv
+      hash: md5
+      md5: 96d82e0e590c125b5d276a897e7c28be
+      size: 2953
+  featurize:
+    cmd: python src/features/build_features.py
+    deps:
+    - path: data/processed/cleaned.csv
+      hash: md5
+      md5: 96d82e0e590c125b5d276a897e7c28be
+      size: 2953
+    - path: src/features/build_features.py
+      hash: md5
+      md5: 86d96d22284d78a0356fc4ce7e809788
+      size: 7279
+    params:
+      params.yaml:
+        data.cleaned_path: data/processed/cleaned.csv
+        data.features_path: data/processed/features.csv
+        features.categorical:
+        - location
+        - condition
+        features.numerical:
+        - sqft
+        - bedrooms
+        - bathrooms
+        - house_age
+        features.target: price
+    outs:
+    - path: data/processed/features.csv
+      hash: md5
+      md5: 6aa7ad190e80c59b3cf31ff171c5c3db
+      size: 10093
+    - path: models/preprocessor.pkl
+      hash: md5
+      md5: 72282055c0fad7f095bb668b74f116c9
+      size: 3815
+  train:
+    cmd: python src/models/train.py
+    deps:
+    - path: data/processed/features.csv
+      hash: md5
+      md5: 6aa7ad190e80c59b3cf31ff171c5c3db
+      size: 10093
+    - path: models/preprocessor.pkl
+      hash: md5
+      md5: 72282055c0fad7f095bb668b74f116c9
+      size: 3815
+    - path: src/models/train.py
+      hash: md5
+      md5: 0dd0d41ec797c414f0f4634b0c1e7a40
+      size: 13736
+    params:
+      params.yaml:
+        data.test_size: 0.2
+        features.target: price
+        model.artifact_path: models/model.pkl
+        model.experiment_name: house-price-prediction
+        train.model: random_forest
+        train.random_forest:
+          n_estimators: 50
+          max_depth: 10
+          min_samples_split: 2
+        train.random_state: 42
+    outs:
+    - path: metrics.json
+      hash: md5
+      md5: 9cf4b36f64b8a2434b33e62466959b6c
+      size: 64
+    - path: models/model.pkl
+      hash: md5
+      md5: 07037f87b45321c15f7143c1e7291a33
+      size: 420481
