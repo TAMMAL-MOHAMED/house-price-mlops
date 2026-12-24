@@ -98,7 +98,9 @@ jobs:
           curl -sf http://localhost:5000/health
 
       - name: Run the pipeline
-        run: dvc repro
+        run: |
+          git rm --cached data/raw/house_data.csv
+          dvc repro
 
       - name: Push updated outputs
         run: dvc push
