@@ -16,15 +16,6 @@ dvc-s3       # DVC remote backend (we'll use an S3-compatible local store)
 # -------- Model monitoring --------
 evidently
 
-# -------- API serving --------
-fastapi
-uvicorn
-pydantic
-
-# -------- Streamlit dashboard --------
-streamlit
-requests     # Streamlit app calls the FastAPI backend
-
 # -------- Testing -------
 pytest
 httpx        # Required by FastAPI's TestClient

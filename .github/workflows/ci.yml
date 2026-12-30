@@ -23,7 +23,7 @@ name: CI - Code Quality and Training
 
 on:
   push:
-    branches: [chp9-ci/cd-pipelines]
+    branches: [chp9-ci/cd-pipelines, chp10-deployment]
   workflow_dispatch:
 
 jobs:
@@ -120,3 +120,9 @@ jobs:
           echo "| R2     | \`$(python -c "import json; d=json.load(open('metrics.json')); print(f\"{d['r2']:.4f}\")")\` |" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**Git SHA:** \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload trained models for CD
+        uses: actions/upload-artifact@v4
+        with:
+          name: trained-models
+          path: models/

@@ -1,0 +1,15 @@
+# Serving
+fastapi
+uvicorn
+pydantic
+
+# Inference & preprocessing
+pandas
+numpy
+scikit-learn
+joblib
+
+# MLflow model loading
+mlflow
+boto3
+python-dotenv
